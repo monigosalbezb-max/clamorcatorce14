@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clamor Catorce — Menos ruido, más clamor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=General+Sans:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C8184A;
+    --red-dark: #9E1239;
+    --purple: #4B3B8C;
+    --purple-light: #6B5BB0;
+    --pink: #F0A0B8;
+    --pink-light: #FDE8F0;
+    --cream: #FFF8F5;
+    --dark: #0F0A1E;
+    --text: #1A1A2E;
+    --gray: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* CURSOR */
+  body { cursor: none; }
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--red);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+    mix-blend-mode: multiply;
+  }
+  .cursor.big {
+    width: 40px; height: 40px;
+    background: var(--pink);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 24px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    mix-blend-mode: normal;
+  }
+  nav::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: rgba(255,248,245,0.85);
+    backdrop-filter: blur(12px);
+    z-index: -1;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--red);
+    letter-spacing: 0.08em;
+    text-decoration: none;
+  }
+  .nav-cta {
+    background: var(--dark);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    padding: 10px 24px;
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .nav-cta:hover { background: var(--red); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    background: var(--red);
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 120px 56px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-pattern {
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 300px; height: 300px;
+    opacity: 0.12;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'General Sans', sans-serif;
+    font-weight: 700;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    line-height: 0.95;
+    color: white;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    font-weight: 700;
+    color: var(--pink);
+    display: inline;
+  }
+
+  .hero-sub {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.75);
+    max-width: 400px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+
+  .hero-right {
+    background: var(--dark);
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    padding: 120px 56px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-right-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 70% 30%, var(--purple) 0%, transparent 60%),
+                radial-gradient(circle at 20% 80%, #2A1545 0%, transparent 50%);
+  }
+
+  .hero-stamp {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+    margin-top: 40px; /* espacio general sobre el bloque del sello */
+  }
+
+  /* si el logo queda muy pegado aquí podemos separarlo también individualmente */
+  .hero-stamp img {
+    display: block;
+    margin: 20px auto 0; /* baja el logo respecto al borde superior del bloque */
+  }
+
+  .hero-stamp-big {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(4rem, 7vw, 9rem);
+    line-height: 1;
+    color: white;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-stamp-big span {
+    display: block;
+    font-size: 0.38em;
+    letter-spacing: 0.5em;
+    color: var(--pink);
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .hero-stamp-sub {
+    margin-top: 32px;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .hero-scroll {
+    position: absolute;
+    /* empujamos un poco más abajo para que no interfiera con el bloque de texto
+       que aparece justo encima (branding · ilustración…). si el logo crece puede
+       acercarse demasiado al elemento scroll */
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    z-index: 2;
+    animation: bounce 2s ease infinite;
+  }
+
+  .hero-scroll::after {
+    content: '';
+    width: 1px; height: 20px; /* línea más corta para no tocar el texto inferior */
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* MANIFIESTO */
+  .manifesto {
+    background: var(--purple);
+    padding: 100px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .manifesto::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: rgba(240,160,184,0.08);
+  }
+
+  .manifesto-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .manifesto-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 20px;
+  }
+
+  .manifesto-title {
+    font-family: 'General Sans', sans-serif;
+    font-weight: 800;
+    font-size: 2.8rem;
+    line-height: 1.1;
+    color: white;
+  }
+
+  .manifesto-quote {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 3vw, 3rem);
+    line-height: 1.25;
+    color: white;
+  }
+
+  .manifesto-quote em {
+    font-style: normal;
+    color: var(--pink);
+  }
+
+  .manifesto-body {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.65);
+    margin-top: 24px;
+  }
+
+  /* SERVICIOS */
+  .servicios {
+    padding: 120px 48px;
+    background: var(--cream);
+  }
+
+  .section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+
+  .section-title {
+    font-family: 'General Sans', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 64px;
+  }
+
+  .servicios-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    background: var(--text);
+  }
+
+  .servicio-card {
+    background: var(--cream);
+    padding: 48px 32px;
+    transition: background 0.3s, transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .servicio-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--red);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+    transform-origin: left;
+  }
+
+  .servicio-card:hover {
+    background: var(--red);
+    transform: translateY(-4px);
+  }
+
+  .servicio-card:hover::before { transform: scaleX(1); }
+  .servicio-card:hover .servicio-num,
+  .servicio-card:hover .servicio-name,
+  .servicio-card:hover .servicio-desc { color: white; }
+
+  .servicio-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 3rem;
+    color: var(--pink);
+    line-height: 1;
+    margin-bottom: 24px;
+    transition: color 0.3s;
+  }
+
+  .servicio-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-bottom: 16px;
+    transition: color 0.3s;
+  }
+
+  .servicio-desc {
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: var(--gray);
+    transition: color 0.3s;
+  }
+
+  /* EQUIPO */
+  .equipo {
+    background: var(--dark);
+    padding: 120px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .equipo::before {
+    content: 'EQUIPO';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 20vw;
+    color: rgba(255,255,255,0.02);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .equipo .section-label { color: var(--pink); }
+  .equipo .section-title { color: white; }
+
+  .equipo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    margin-top: 0;
+  }
+
+  .equipo-card {
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 48px 32px;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .equipo-card:hover {
+    border-color: var(--pink);
+    transform: translateY(-6px);
+  }
+
+  .equipo-card:nth-child(2) { margin-top: 32px; }
+  .equipo-card:nth-child(3) { margin-top: 64px; }
+
+  .equipo-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 4rem;
+    color: var(--red);
+    opacity: 0.3;
+    line-height: 1;
+    margin-bottom: 16px;
+  }
+
+  .equipo-role {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--pink);
+    margin-bottom: 12px;
+  }
+
+  .equipo-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    color: white;
+    margin-bottom: 16px;
+  }
+
+  .equipo-bio {
+    font-size: 0.875rem;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .equipo-tag {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* CONTACTO */
+  .contacto {
+    background: var(--pink-light);
+    padding: 120px 48px;
+    position: relative;
+  }
+
+  .contacto-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+
+  .contacto-left .section-title {
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    margin-bottom: 32px;
+  }
+
+  .contacto-desc {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--gray);
+    margin-bottom: 48px;
+  }
+
+  .contacto-links {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .contacto-link {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 16px 24px;
+    background: white;
+    transition: background 0.2s, transform 0.2s, color 0.2s;
+    border-left: 3px solid transparent;
+  }
+
+  .contacto-link:hover {
+    background: var(--red);
+    color: white;
+    border-left-color: var(--dark);
+    transform: translateX(6px);
+  }
+
+  .contacto-link-icon {
+    width: 36px; height: 36px;
+    background: var(--red);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  .contacto-link:hover .contacto-link-icon { background: white; }
+
+  /* FORM */
+  .form-wrap {
+    background: white;
+    padding: 48px;
+  }
+
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.3rem;
+    margin-bottom: 32px;
+    color: var(--text);
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 8px;
+  }
+
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #E0E0E0;
+    border-radius: 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: var(--red);
+    background: white;
+  }
+
+  .form-group textarea { height: 100px; resize: none; }
+
+  .form-submit {
+    width: 100%;
+    padding: 18px;
+    background: var(--red);
+    color: white;
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: background 0.2s, transform 0.2s;
+    margin-top: 8px;
+  }
+
+  .form-submit:hover {
+    background: var(--purple);
+    transform: translateY(-2px);
+  }
+
+  .form-note {
+    font-size: 0.75rem;
+    color: var(--gray);
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark);
+    padding: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    color: white;
+    letter-spacing: 0.06em;
+  }
+
+  .footer-logo span { color: var(--red); }
+
+  .footer-lema {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.1em;
+    font-style: italic;
+  }
+
+  .footer-ig {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    transition: color 0.2s;
+  }
+
+  .footer-ig:hover { color: var(--pink); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 100px 32px 60px; min-height: 60vh; }
+    .hero-right { padding: 60px 32px; min-height: 50vh; }
+    .manifesto-inner { grid-template-columns: 1fr; gap: 40px; }
+    .servicios-grid { grid-template-columns: 1fr 1fr; }
+    .equipo-grid { grid-template-columns: 1fr; }
+    .equipo-card:nth-child(2),
+    .equipo-card:nth-child(3) { margin-top: 0; }
+    .contacto-inner { grid-template-columns: 1fr; gap: 48px; }
+    .servicios, .equipo, .contacto, .manifesto { padding: 80px 24px; }
+    footer { padding: 32px 24px; }
+    body { cursor: auto; }
+    .cursor { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    .servicios-grid { grid-template-columns: 1fr; }
+    .form-wrap { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+  <img src="isotipo.png" alt="Clamor Catorce" style="height: 32px;">
+</a>
+  <a href="#contacto" class="nav-cta">Hablemos →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <svg class="hero-pattern" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g opacity="1">
+        <circle cx="100" cy="100" r="90" stroke="white" stroke-width="2"/>
+        <circle cx="100" cy="100" r="65" stroke="white" stroke-width="2"/>
+        <circle cx="100" cy="100" r="40" stroke="white" stroke-width="2"/>
+        <path d="M100 10 L100 190 M10 100 L190 100 M29 29 L171 171 M171 29 L29 171" stroke="white" stroke-width="1.5"/>
+      </g>
+    </svg>
+    <p class="hero-eyebrow">Agencia de comunicación · Alicante</p>
+    <h1 class="hero-title">
+      Menos ruido.
+      Más <em>clamor.</em>
+    </h1>
+    <p class="hero-sub">
+      Hacemos marca para negocios que tienen algo real que decir. Branding, ilustración, editorial y social media con intención.
+    </p>
+  </div>
+  <div class="hero-right">
+    <div class="hero-right-bg"></div>
+    <div class="hero-stamp">
+      <img src="logoblanco.png" alt="Clamor Catorce" style="max-width: 500px; height: auto;">
+      <p class="hero-stamp-sub">Branding · Ilustración · Editorial · Social</p>
+    </div>
+    <div class="hero-scroll">scroll</div>
+  </div>
+</section>
+
+<!-- MANIFIESTO -->
+<section class="manifesto">
+  <div class="manifesto-inner reveal">
+    <div>
+      <p class="manifesto-label">Nuestra filosofía</p>
+      <h2 class="manifesto-title">Lo que creemos</h2>
+    </div>
+    <div>
+      <blockquote class="manifesto-quote">
+        "El mundo ya tiene suficiente ruido. Marcas que gritan sin decir nada. <em>Nosotras vinimos a hacer otra cosa.</em>"
+      </blockquote>
+      <p class="manifesto-body">
+        Somos tres mentes creativas que se encontraron con las mismas ganas: hacer comunicación honesta, con criterio y con carácter. Para marcas que no quieren lo que hace todo el mundo. Para negocios que entienden que para vender, primero hay que conectar.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section class="servicios" id="servicios">
+  <div class="section-inner">
+    <p class="section-label reveal">Lo que hacemos</p>
+    <h2 class="section-title reveal">Nuestros servicios</h2>
+    <div class="servicios-grid reveal">
+      <div class="servicio-card">
+        <div class="servicio-num">01</div>
+        <div class="servicio-name">Identidad Visual & Branding</div>
+        <div class="servicio-desc">Creamos marcas que se reconocen, se sienten y se recuerdan. Desde el naming hasta el sistema visual completo.</div>
+      </div>
+      <div class="servicio-card">
+        <div class="servicio-num">02</div>
+        <div class="servicio-name">Ilustración & Dirección de Arte</div>
+        <div class="servicio-desc">Piezas visuales con alto valor artístico. Ilustración editorial, personajes de marca y dirección creativa.</div>
+      </div>
+      <div class="servicio-card">
+        <div class="servicio-num">03</div>
+        <div class="servicio-name">Redes Sociales & Contenido</div>
+        <div class="servicio-desc">Estrategia, producción y gestión de contenido para marcas que quieren construir comunidad real.</div>
+      </div>
+      <div class="servicio-card">
+        <div class="servicio-num">04</div>
+        <div class="servicio-name">Maquetación Editorial & Print</div>
+        <div class="servicio-desc">Publicaciones, catálogos, revistas y piezas impresas con un nivel de cuidado casi de coleccionista.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EQUIPO -->
+<section class="equipo" id="equipo">
+  <div class="section-inner">
+    <p class="section-label reveal">Equipo</p>
+    <h2 class="section-title reveal">Somos tres</h2>
+    <div class="equipo-grid">
+      <div class="equipo-card reveal">
+        <div class="equipo-num">01</div>
+        <p class="equipo-role">Dirección creativa</p>
+        <h3 class="equipo-name">El ojo clínico</h3>
+        <p class="equipo-bio">La que ve lo que no funciona antes que nadie. Traduce la esencia de una marca en decisiones visuales que lo dicen todo sin decir demasiado.</p>
+        <span class="equipo-tag">Branding · Art Direction</span>
+      </div>
+      <div class="equipo-card reveal">
+        <div class="equipo-num">02</div>
+        <p class="equipo-role">Diseño & Ilustración</p>
+        <h3 class="equipo-name">Las manos que construyen</h3>
+        <p class="equipo-bio">La que convierte las ideas en materia. Ilustración, maquetación y diseño con un nivel de detalle que se nota en cada píxel.</p>
+        <span class="equipo-tag">Ilustración · Editorial</span>
+      </div>
+      <div class="equipo-card reveal">
+        <div class="equipo-num">03</div>
+        <p class="equipo-role">Estrategia & Contenido</p>
+        <h3 class="equipo-name">Las palabras que conectan</h3>
+        <p class="equipo-bio">La que encuentra el tono exacto. Estrategia de comunicación y contenido que habla como la marca siente, no como cree que debería sonar.</p>
+        <span class="equipo-tag">Social · Copywriting</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section class="contacto" id="contacto">
+  <div class="contacto-inner">
+    <div class="contacto-left reveal">
+      <p class="section-label">Trabajemos junt@s</p>
+      <h2 class="section-title">¿Tu marca dice lo que realmente eres?</h2>
+      <p class="contacto-desc">Si tienes un negocio y sientes que tu imagen no te hace justicia, estamos aquí para ayudarte. Cuéntanos tu proyecto.</p>
+      <div class="contacto-links">
+        <a href="mailto:clamorcatorce@gmail.com" class="contacto-link">
+          clamorcatorce@gmail.com
+        </a>
+        <a href="https://wa.me/34644534404" class="contacto-link" target="_blank">
+          WhatsApp directo
+        </a>
+        <a href="https://instagram.com/clamorcatorce" class="contacto-link" target="_blank">
+          @clamorcatorce
+        </a>
+      </div>
+    </div>
+    <div class="form-wrap reveal">
+      <p class="form-title">Cuéntanos tu proyecto</p>
+      <div class="form-group">
+        <label>Tu nombre</label>
+        <input type="text" placeholder="¿Cómo te llamas?">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="tu@email.com">
+      </div>
+      <div class="form-group">
+        <label>¿Qué necesitas?</label>
+        <select>
+          <option value="">Selecciona un servicio</option>
+          <option>Identidad Visual & Branding</option>
+          <option>Ilustración & Dirección de Arte</option>
+          <option>Redes Sociales & Contenido</option>
+          <option>Maquetación Editorial & Print</option>
+          <option>No lo sé aún, quiero hablarlo</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Cuéntanos</label>
+        <textarea placeholder="¿Qué tiene de especial tu proyecto? ¿Qué no está funcionando? ¿A dónde quieres llegar?"></textarea>
+      </div>
+      <button class="form-submit">Enviar mensaje →</button>
+      <p class="form-note">Respondemos en menos de 24h. Sin humo, con criterio.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">CLAMOR<span>·</span>CATORCE</div>
+  <p class="footer-lema">Menos ruido, más clamor.</p>
+  <a href="https://instagram.com/clamorcatorce" class="footer-ig" target="_blank">
+    ◎ @clamorcatorce
+  </a>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a, button, .servicio-card, .equipo-card').forEach(el => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+    el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Form submit
+  document.querySelector('.form-submit').addEventListener('click', function() {
+    this.textContent = '✓ Mensaje enviado';
+    this.style.background = '#4B3B8C';
+    setTimeout(() => {
+      this.textContent = 'Enviar mensaje →';
+      this.style.background = '';
+    }, 3000);
+  });
+</script>
+</body>
+</html>
