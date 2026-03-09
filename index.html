@@ -179,10 +179,22 @@
     margin: 20px auto 0; /* baja el logo respecto al borde superior del bloque */
   }
 
+  /* tamaño base del logo dentro del hero-stamp */
+  .hero-logo {
+    max-width: 500px;
+    width: 100%;
+    height: auto;
+  }
+
   /* reduce logo en pantallas pequeñas para que no se corte */
   @media (max-width: 900px) {
     .hero-stamp img {
       max-width: 60%;
+    }
+  }
+  @media (max-width: 600px) {
+    .hero-logo {
+      max-width: 80%;
     }
   }
 
